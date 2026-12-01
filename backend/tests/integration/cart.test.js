@@ -17,6 +17,7 @@ import { createMenuRouter } from '../../routers/menu-router.js'
 import { createApp } from '../../app.js'
 import { createAuthController } from '../../controllers/auth-controller.js'
 import { createAuthRouter } from '../../routers/auth-router.js'
+import { createMenuService } from '../../services/menu-service.js'
 
 let client
 let cartRepository
@@ -52,7 +53,8 @@ test.before(async () => {
         cartService,
     })
     menuRepository = createMenuRepository(client)
-    menuController = createMenuController({ menuRepository })
+    const menuService = createMenuService(menuRepository)
+    menuController = createMenuController({ menuService })
     menuRouter = createMenuRouter({ menuController })
     authController = createAuthController(authService)
     authRouter = createAuthRouter(authController, validateAuthToken)
@@ -62,6 +64,7 @@ test.before(async () => {
         lastName: 'Rodriguez',
         email: 'neftaly@gmail.com',
         password: '12345678',
+        confirmPassword: '12345678',
     })
 
     authCookie = res.get('Set-Cookie')

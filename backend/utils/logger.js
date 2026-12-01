@@ -5,6 +5,8 @@ export function log(text) {
 }
 
 export function logError(text) {
-    if (env.NODE_ENV === 'test') return
+    if (env.NODE_ENV === 'test') {
+        return
+    }
     console.error(text)
 }

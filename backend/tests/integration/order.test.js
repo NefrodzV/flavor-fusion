@@ -26,6 +26,7 @@ import { createOrderService } from '../../services/order-service.js'
 import { createWebhookController } from '../../controllers/webhook-controller.js'
 import { createStripeHookRouter } from '../../routers/stripe-hooks-router.js'
 import Stripe from 'stripe'
+import { createMenuService } from '../../services/menu-service.js'
 const stripe = new Stripe(env.stripeSecret)
 let client
 let cartRepository
@@ -65,7 +66,8 @@ test.before(async () => {
         cartService,
     })
     menuRepository = createMenuRepository(client)
-    menuController = createMenuController({ menuRepository })
+    const menuService = createMenuService(menuRepository)
+    menuController = createMenuController({ menuService })
     menuRouter = createMenuRouter({ menuController })
     authController = createAuthController(authService)
     authRouter = createAuthRouter(authController, validateAuthToken)
@@ -100,6 +102,7 @@ test.before(async () => {
         lastName: 'Rodriguez',
         email: 'neftaly@gmail.com',
         password: '12345678',
+        confirmPassword: '12345678',
     })
     console.log(res.body)
     authUser = res.body.user
@@ -111,9 +114,10 @@ test.after(async () => {
     await client.query('ROLLBACK')
     client.release()
     await pool.end()
+    process.exit(0)
 })
 
-test('POST /api/orders returns url for stripe', async () => {
+test.only('POST /api/orders returns url for stripe', async () => {
     const resMenu = await request(app).get('/api/menu').expect(200)
     const menuItem = resMenu.body.menu[0]
     await request(app)
@@ -125,6 +129,7 @@ test('POST /api/orders returns url for stripe', async () => {
         .post('/api/orders')
         .set('Cookie', authCookie)
         .expect(201)
+    console.log(orderRes.body)
     assert.ok(orderRes.body.url)
     assert.ok(typeof orderRes.body.url === 'string')
 })

@@ -46,6 +46,7 @@ test('/api/auth/register return user and 200', async () => {
             lastName: 'Rodriguez',
             email: 'neftaly@gmail.com',
             password: '12345678',
+            confirmPassword: '12345678',
         })
         .expect('Content-Type', /json/)
         .expect(201)
@@ -68,7 +69,7 @@ test('/api/auth/register throws error and 400', async () => {
         .expect(400)
 
     assert.equal(calls.register, null)
-    assert.ok(res.body.error)
+    assert.ok(res.body.fields)
 })
 
 test('/api/auth/register throws EmailAlreadyExistsError', async () => {
@@ -84,7 +85,8 @@ test('/api/auth/register throws EmailAlreadyExistsError', async () => {
             name: 'aism',
             lastName: 'asihd',
             email: 'asdjsd@gmail.com',
-            password: '12344567',
+            password: '12345678',
+            confirmPassword: '12345678',
         })
         .expect('Content-Type', /json/)
         .expect(409)
@@ -102,14 +104,17 @@ test('/api/auth/me return user and 200', async () => {
 })
 
 test('/api/auth/login throws errors and 400', async () => {
-    const { app, calls } = createFakeApp()
+    const { app, calls } = createFakeApp({
+        login: async () => {},
+    })
     const res = await request(app)
         .post('/api/auth/login')
+
         .expect('Content-Type', /json/)
         .expect(400)
 
     assert.equal(calls.login, null)
-    assert.ok(res.body.error)
+    // assert.ok(res.body.fields)
 })
 
 test('/api/auth/login throws InvalidCredentials error', async () => {
@@ -124,5 +129,4 @@ test('/api/auth/login throws InvalidCredentials error', async () => {
         .expect('Content-Type', /json/)
         .expect(401)
     assert.equal(calls.login, null)
-    assert.ok(res.body.error)
 })

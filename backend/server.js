@@ -29,7 +29,6 @@ import { createMenuService } from './services/menu-service.js'
 //TODO : Initialize all objects for app
 
 const userRepository = createUserRepository(pool)
-const orderRepository = createOrderRepository(pool)
 const cartRepository = createCartRepository(pool)
 const menuRepository = createMenuRepository(pool)
 

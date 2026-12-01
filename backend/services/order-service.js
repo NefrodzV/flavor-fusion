@@ -78,6 +78,7 @@ export function createOrderService({
                 const orderRepository = createOrderRepository(db)
                 const userId = event.data.object.client_reference_id
                 const orderId = event.data.object.metadata.order_id
+                console.log('Order Id')
                 const res = await orderRepository.updateOrderStatus(
                     userId,
                     orderId,

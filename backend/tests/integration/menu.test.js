@@ -39,6 +39,5 @@ test('Get menu item with slug', async () => {
     const res = await request(app)
         .get('/api/menu/chicken-rice-fusion-bowl')
         .expect(200)
-    console.log(res)
     assert.ok(res.body)
 })

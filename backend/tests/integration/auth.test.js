@@ -24,6 +24,7 @@ let cartRepository
 let cartService
 let cartController
 let cartRouter
+let app
 
 test.before(async () => {
     client = await pool.connect()
@@ -45,7 +46,8 @@ test.before(async () => {
     })
     authController = createAuthController(authService)
     authRouter = createAuthRouter(authController, validateAuthToken)
-    client.query('BEGIN')
+    app = createApp({ authRouter })
+    await client.query('BEGIN')
 })
 
 test.after(async () => {
@@ -55,7 +57,6 @@ test.after(async () => {
 })
 
 test('Sign up a new  user', async () => {
-    const app = createApp({ authRouter })
     const res = await request(app)
         .post('/api/auth/register')
         .send({
@@ -63,6 +64,7 @@ test('Sign up a new  user', async () => {
             lastName: 'Rodriguez',
             email: 'neftaly@gmail.com',
             password: '12345678',
+            confirmPassword: '12345678',
         })
         .expect('Content-Type', /json/)
         .expect(201)
@@ -72,7 +74,6 @@ test('Sign up a new  user', async () => {
 })
 
 test('Sign in user', async () => {
-    const app = createApp({ authRouter })
     const res = await request(app)
         .post('/api/auth/login')
         .send({
@@ -86,7 +87,6 @@ test('Sign in user', async () => {
 })
 
 test('Get auth user', async () => {
-    const app = createApp({ authRouter })
     const res = await request(app)
         .post('/api/auth/login')
         .send({

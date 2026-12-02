@@ -1,8 +1,8 @@
 export class DataIsInvalidError extends Error {
-    constructor(message = 'There are invalid fields please fix them.', errors) {
+    constructor(message = 'Invalid data', issues = []) {
         super(message)
-        this.name = 'InvalidDataError'
+        this.name = 'DataIsInvalidError'
         this.statusCode = 400
-        this.errors = errors
+        this.issues = issues
     }
 }

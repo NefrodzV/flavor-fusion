@@ -38,6 +38,7 @@ export function createApp({
     app.use('/api/orders', orderRouter)
 
     app.use((err, req, res, next) => {
+        // TODO: MAKE THE CONDITION FOR THE ERROR TYPE DataIsInvalid
         logError(err)
         const status = err.statusCode || 500
 

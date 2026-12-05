@@ -4,7 +4,6 @@ import path from 'path'
 import cookieParser from 'cookie-parser'
 import { logError } from './utils/index.js'
 import { fileURLToPath } from 'url'
-import { DataIsInvalidError } from './errors/data-is-invalid-error.js'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
@@ -44,7 +43,7 @@ export function createApp({
 
         return res.status(status).json({
             message: err.message || 'Internal Server Error',
-            fields: err.errors || undefined,
+            issues: err.issues || [],
         })
     })
     return app

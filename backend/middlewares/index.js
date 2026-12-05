@@ -1,4 +1,4 @@
-import { ISSUE_TYPES } from '../constants'
+import { ISSUE_TYPES } from '../constants.js'
 const ALLOWED_ISSUE_TYPES = Object.values(ISSUE_TYPES)
 export function createIssue(type, issueName, issueMessage) {
     if (!ALLOWED_ISSUE_TYPES.includes(type)) {

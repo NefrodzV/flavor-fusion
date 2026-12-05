@@ -1,7 +1,10 @@
 export const ERROR_TYPES = {
-    INVALID_DATA: {
+    INVALID_DATA: 'INVALID_DATA',
+}
+export const ERROR_DETAILS = {
+    [ERROR_TYPES.INVALID_DATA]: {
         statusCode: 400,
-        message: 'Some fields are invalid.',
+        message: 'There is invalid data in fields.',
     },
 }
 

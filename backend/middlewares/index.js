@@ -1,22 +1,14 @@
-export const ISSUE_CODES = {
-    INVALID_FIELD: 'INVALID_FIELD', // For ui form input
-    INVALID_VALUE: 'INVALID_VALUE',
-    REQUIRED_FIELD: 'REQUIRED_FIELD', // For ui input
-    REQUIRED_VALUE: 'REQUIRED_VALUE',
-    REQUIRED_PARAM: 'REQUIRED_PARAM',
-}
-const ALLOWED_CODE_ISSUES = Object.values(ISSUE_CODES)
-const UI_CODE_ISSUES = [ISSUE_CODES.INVALID_FIELD, ISSUE_CODES.REQUIRED_FIELD]
-export function createIssue(issueName, issueMessage, code) {
-    if (!ALLOWED_CODE_ISSUES.includes(code)) {
+import { ISSUE_TYPES } from '../constants'
+const ALLOWED_ISSUE_TYPES = Object.values(ISSUE_TYPES)
+export function createIssue(type, issueName, issueMessage) {
+    if (!ALLOWED_ISSUE_TYPES.includes(type)) {
         throw new Error(
-            `Invalid code "${code}". Must be one of: ${ALLOWED_CODE_ISSUES.join(', ')}.`
+            `Invalid type "${type}". Must be one of: ${ALLOWED_ISSUE_TYPES.join(', ')}.`
         )
     }
 
     return {
-        isInputField: UI_CODE_ISSUES.includes(code),
-        code,
+        type,
         field: issueName,
         message: issueMessage,
     }

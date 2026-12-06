@@ -92,7 +92,7 @@ test('POST /api/cart/items fails with undefined body', async () => {
         .expect(400)
     assert.deepEqual(calls.upsert, null)
     assert.ok(res.body.fields)
-    assert.equal(Object.keys(res.body.fields.errors).length, 2)
+    assert.equal(Object.keys(res.body.fields).length, 2)
 })
 
 test('PATCH /api/cart/items/:menuItemId returns cart and status 200', async () => {

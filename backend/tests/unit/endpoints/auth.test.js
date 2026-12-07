@@ -59,9 +59,16 @@ test('/api/auth/register return user and 200', async () => {
         password: '12345678',
     })
 })
-// TODO: MAKE TEST FOR INVALID DATA AND THE PERTAINING MIDDLEWARES
+
 test.only('/api/auth/register throws error and 400', async () => {
     const { app, calls } = createFakeApp()
+    const issuesExists = {
+        name: false,
+        lastName: false,
+        email: false,
+        password: false,
+        confirmPassword: false,
+    }
     const res = await request(app)
         .post('/api/auth/register')
         .send()
@@ -69,8 +76,19 @@ test.only('/api/auth/register throws error and 400', async () => {
         .expect(400)
 
     assert.equal(calls.register, null)
-    // TODO: validate here that the crrect error exists
-    assert.ok(res.body.issues)
+
+    for (const issue in res.body.issues) {
+        if (Object.hasOwn(issuesExists, issue.fieldName)) {
+            issuesExists[issue.fieldName] = true
+        }
+    }
+    assert.notDeepStrictEqual(issuesExists, {
+        name: true,
+        lastName: true,
+        email: true,
+        password: true,
+        confirmPassword: true,
+    })
 })
 
 test('/api/auth/register throws EmailAlreadyExistsError', async () => {

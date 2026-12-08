@@ -5,7 +5,20 @@ import { createApp } from '../../../app.js'
 import { createAuthController } from '../../../controllers/auth-controller.js'
 import { createAuthRouter } from '../../../routers/auth-router.js'
 import { InvalidCredentialsError } from '../../../errors/incorrect-email-or-password-error.js'
-import { EmailAlreadyExistsError } from '../../../errors/email-already-exits-error.js'
+new AppError(
+    ERROR_TYPES.DUPLICATE_EMAIL,
+    createIssue(
+        ISSUE_TYPES.DUPLICATE_EMAIL,
+        'email',
+        'An account is already linked to this email'
+    )
+)
+import {
+    AppError,
+    createIssue,
+    ERROR_TYPES,
+    ISSUE_TYPES,
+} from '../../../errors/app-error.js'
 
 const createFakeApp = (authService) => {
     const calls = { register: null, login: null, me: null }
@@ -60,7 +73,7 @@ test('/api/auth/register return user and 200', async () => {
     })
 })
 
-test.only('/api/auth/register throws error and 400', async () => {
+test('/api/auth/register throws error and 400', async () => {
     const { app, calls } = createFakeApp()
     const issuesExists = {
         name: false,
@@ -91,10 +104,17 @@ test.only('/api/auth/register throws error and 400', async () => {
     })
 })
 
-test('/api/auth/register throws EmailAlreadyExistsError', async () => {
+test.only('/api/auth/register throws EmailAlreadyExistsError', async () => {
     const { app } = createFakeApp({
         register: async () => {
-            throw new EmailAlreadyExistsError()
+            throw new AppError(
+                ERROR_TYPES.DUPLICATE_EMAIL,
+                createIssue(
+                    ISSUE_TYPES.DUPLICATE_EMAIL,
+                    'email',
+                    'An account is already linked to this email'
+                )
+            )
         },
     })
 
@@ -109,6 +129,13 @@ test('/api/auth/register throws EmailAlreadyExistsError', async () => {
         })
         .expect('Content-Type', /json/)
         .expect(409)
+    assert.ok(
+        res.body.issues.find(
+            (issue) =>
+                issue.field === 'email' &&
+                issue.type === ISSUE_TYPES.DUPLICATE_EMAIL
+        )
+    )
 })
 
 test('/api/auth/me return user and 200', async () => {

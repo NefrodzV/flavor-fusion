@@ -7,18 +7,23 @@ export class AppError extends Error {
         super(message)
         this.name = 'AppError'
         this.type = type
-        this.issues = issues
+        this.issues = Array.isArray(issues) ? issues : [issues]
         this.statusCode = ERROR_DETAILS[type]?.statusCode ?? 500
     }
 }
 
 export const ERROR_TYPES = {
     INVALID_DATA: 'INVALID_DATA',
+    DUPLICATE_EMAIL: 'DUPLICATE_EMAIL',
 }
 export const ERROR_DETAILS = {
     [ERROR_TYPES.INVALID_DATA]: {
         statusCode: 400,
         message: 'There is invalid data in fields.',
+    },
+    [ERROR_TYPES.DUPLICATE_EMAIL]: {
+        statusCode: 409,
+        message: 'There is an issue with the email to be registered.',
     },
 }
 
@@ -28,6 +33,7 @@ export const ISSUE_TYPES = {
     REQUIRED_FIELD: 'REQUIRED_FIELD', // For ui input
     REQUIRED_VALUE: 'REQUIRED_VALUE',
     REQUIRED_PARAM: 'REQUIRED_PARAM',
+    DUPLICATE_EMAIL: 'DUPLICATE_EMAIL',
 }
 
 const ALLOWED_ISSUE_TYPES = Object.values(ISSUE_TYPES)

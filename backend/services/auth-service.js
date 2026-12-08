@@ -1,5 +1,5 @@
-import { EmailAlreadyExistsError } from '../errors/email-already-exits-error.js'
 import { InvalidCredentialsError } from '../errors/incorrect-email-or-password-error.js'
+import { ERROR_TYPES, ISSUE_TYPES, createIssue } from '../errors/app-error.js'
 import { env } from '../config/env.js'
 export function createAuthService({
     userRepository,
@@ -10,7 +10,15 @@ export function createAuthService({
     return {
         register: async ({ name, lastName, email, password }) => {
             const existing = await userRepository.findByEmail(email)
-            if (existing) throw new EmailAlreadyExistsError()
+            if (existing)
+                throw new AppError(
+                    ERROR_TYPES.DUPLICATE_EMAIL,
+                    createIssue(
+                        ISSUE_TYPES.DUPLICATE_EMAIL,
+                        'email',
+                        'An account is already linked to this email'
+                    )
+                )
             const hashed = await hashService.hash(password)
             const user = await userRepository.createUser(
                 name,

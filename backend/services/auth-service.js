@@ -1,4 +1,3 @@
-import { InvalidCredentialsError } from '../errors/incorrect-email-or-password-error.js'
 import { ERROR_TYPES, ISSUE_TYPES, createIssue } from '../errors/app-error.js'
 import { env } from '../config/env.js'
 export function createAuthService({
@@ -38,9 +37,9 @@ export function createAuthService({
 
         login: async (email, password) => {
             const existing = await userRepository.findByEmail(email)
-            if (!existing) throw new InvalidCredentialsError()
+            if (!existing) throw new AppError(ERROR_TYPES.INVALID_CREDENTIALS)
             if (!(await hashService.compare(password, existing.password)))
-                throw new InvalidCredentialsError()
+                throw new AppError(ERROR_TYPES.INVALID_CREDENTIALS)
             const token = await tokenService.sign(
                 { userId: existing.id },
                 env.jwtSecret

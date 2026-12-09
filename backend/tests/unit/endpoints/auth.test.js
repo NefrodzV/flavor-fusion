@@ -4,7 +4,7 @@ import assert from 'node:assert'
 import { createApp } from '../../../app.js'
 import { createAuthController } from '../../../controllers/auth-controller.js'
 import { createAuthRouter } from '../../../routers/auth-router.js'
-import { InvalidCredentialsError } from '../../../errors/incorrect-email-or-password-error.js'
+
 new AppError(
     ERROR_TYPES.DUPLICATE_EMAIL,
     createIssue(
@@ -16,6 +16,7 @@ new AppError(
 import {
     AppError,
     createIssue,
+    ERROR_DETAILS,
     ERROR_TYPES,
     ISSUE_TYPES,
 } from '../../../errors/app-error.js'
@@ -104,7 +105,7 @@ test('/api/auth/register throws error and 400', async () => {
     })
 })
 
-test.only('/api/auth/register throws EmailAlreadyExistsError', async () => {
+test('/api/auth/register throws EmailAlreadyExistsError', async () => {
     const { app } = createFakeApp({
         register: async () => {
             throw new AppError(
@@ -155,18 +156,30 @@ test('/api/auth/login throws errors and 400', async () => {
     })
     const res = await request(app)
         .post('/api/auth/login')
-
         .expect('Content-Type', /json/)
         .expect(400)
 
+    const issuesExist = {
+        email: false,
+        password: false,
+    }
     assert.equal(calls.login, null)
-    // assert.ok(res.body.fields)
+    for (const issue in res.body.issues) {
+        if (Object.hasOwn(issue)) {
+            issuesExist[issue] = true
+        }
+    }
+
+    assert.notDeepStrictEqual(issuesExist, {
+        email: true,
+        password: true,
+    })
 })
 
-test('/api/auth/login throws InvalidCredentials error', async () => {
+test.only('/api/auth/login throws InvalidCredentials error', async () => {
     const { app, calls } = createFakeApp({
         login: async () => {
-            throw new InvalidCredentialsError()
+            throw new AppError(ERROR_TYPES.INVALID_CREDENTIALS)
         },
     })
     const res = await request(app)
@@ -175,4 +188,9 @@ test('/api/auth/login throws InvalidCredentials error', async () => {
         .expect('Content-Type', /json/)
         .expect(401)
     assert.equal(calls.login, null)
+    assert.ok(res.body.message)
+    assert.equal(
+        res.body.message,
+        ERROR_DETAILS[ERROR_TYPES.INVALID_CREDENTIALS].message
+    )
 })

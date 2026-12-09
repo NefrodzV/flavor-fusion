@@ -15,7 +15,9 @@ export class AppError extends Error {
 export const ERROR_TYPES = {
     INVALID_DATA: 'INVALID_DATA',
     DUPLICATE_EMAIL: 'DUPLICATE_EMAIL',
+    INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
 }
+
 export const ERROR_DETAILS = {
     [ERROR_TYPES.INVALID_DATA]: {
         statusCode: 400,
@@ -24,6 +26,10 @@ export const ERROR_DETAILS = {
     [ERROR_TYPES.DUPLICATE_EMAIL]: {
         statusCode: 409,
         message: 'There is an issue with the email to be registered.',
+    },
+    [ERROR_TYPES.INVALID_CREDENTIALS]: {
+        statusCode: 401,
+        message: 'Incorrect email or password.',
     },
 }
 

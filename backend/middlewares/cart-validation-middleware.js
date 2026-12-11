@@ -1,51 +1,27 @@
+import {
+    AppError,
+    createIssue,
+    ERROR_TYPES,
+    ISSUE_TYPES,
+} from '../errors/app-error.js'
 import { DataIsInvalidError } from '../errors/data-is-invalid-error.js'
 import { isPositiveInt } from '../utils/number.js'
+import { validateRequiredNumber } from './validation-helpers.js'
 
 export function validateAddCartItem(req, res, next) {
     const rawMenuItemId = req.body?.menuItemId
     const rawQuantity = req.body?.quantity
-    const errors = {}
+    const issues = []
 
-    if (!rawMenuItemId == null) {
-        errors.menuItemId = 'Menu item id is required.'
+    validateRequiredNumber(issues, rawMenuItemId, 'menuItemId', 'Menu item id')
+    validateRequiredNumber(issues, rawQuantity, 'quantity', 'Quantity')
+
+    if (issues.length) {
+        next(new AppError(ERROR_TYPES.INVALID_DATA, issues))
     }
 
-    if (!rawQuantity == null) {
-        errors.quantity = 'Quantity is required.'
-    }
-    if (Object.keys(errors).length) {
-        next(new DataIsInvalidError(undefined, errors))
-    }
-
-    const menuItemId = Number(rawMenuItemId)
-    const quantity = Number(rawQuantity)
-
-    if (Number.isNaN(menuItemId)) {
-        errors.menuItemId = 'Menu item id must be a number.'
-    }
-
-    if (Number.isNaN(quantity)) {
-        errors.quantity = 'Quantity must be a number'
-    }
-
-    if (Object.keys(errors).length) {
-        next(new DataIsInvalidError(undefined, errors))
-    }
-
-    if (!isPositiveInt(menuItemId)) {
-        errors.menuItemId = 'Menu item id must be a positive integer.'
-    }
-
-    if (!isPositiveInt(quantity)) {
-        errors.quantity = 'Quantity must be a positive integer.'
-    }
-
-    if (Object.keys(errors).length) {
-        next(new DataIsInvalidError(undefined, errors))
-    }
-
-    req.body.menuItemId = menuItemId
-    req.body.quantity = quantity
+    req.body.menuItemId = rawMenuItemId
+    req.body.quantity = rawQuantity
     next()
 }
 
@@ -99,10 +75,16 @@ export function validateUpdateItemQuantity(req, _res, next) {
 export function validateDeleteCartItem(req, _res, next) {
     const rawMenuItemId = req.params.menuItemId
 
-    const errors = {}
+    const issues = []
 
     if (rawMenuItemId == null) {
-        errors.menuItemId = 'Menu item id is required.'
+        issues.push(
+            createIssue(
+                ERROR_TYPES.INVALID_DATA,
+                'menuItemId',
+                'Menu item id is required.'
+            )
+        )
     }
 
     if (Object.keys(errors).length) {

@@ -32,3 +32,35 @@ export function validateRequiredString(issues, value, fieldName, label) {
 
     return true
 }
+
+export function validateRequiredNumber(issues, value, fieldName, label) {
+    if (value == null) {
+        issues.push(
+            createIssue(
+                ISSUE_TYPES.INVALID_VALUE,
+                fieldName,
+                `${label} is not defined.`
+            )
+        )
+        return false
+    } else if (Number.isNaN(new Number(value))) {
+        issues.push(
+            createIssue(
+                ISSUE_TYPES.INVALID_VALUE,
+                fieldName,
+                `${label} must be a number type.`
+            )
+        )
+        return false
+    } else if (value <= 0) {
+        issues.push(
+            createIssue(
+                ISSUE_TYPES.INVALID_VALUE,
+                fieldName,
+                `${label} must be greater than 0.`
+            )
+        )
+        return false
+    }
+    return true
+}

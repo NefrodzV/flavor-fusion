@@ -116,7 +116,7 @@ test.after(async () => {
     process.exit(0)
 })
 
-test.only('POST /api/orders returns url for stripe', async () => {
+test('POST /api/orders returns url for stripe', async () => {
     const resMenu = await request(app).get('/api/menu').expect(200)
     const menuItem = resMenu.body.menu[0]
     await request(app)

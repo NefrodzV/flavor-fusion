@@ -1,5 +1,4 @@
-import { AppError } from '../errors/app-error.js'
-import { NotFoundError } from '../errors/not-found-error.js'
+import { AppError, ERROR_TYPES } from '../errors/app-error.js'
 import { OrderNotCancelableError } from '../errors/order-not-cancelable-error.js'
 export function createOrderService({
     db,
@@ -54,11 +53,11 @@ export function createOrderService({
             const orderRepository = createOrderRepository(db)
             const order = await orderRepository.getOrderById(orderId)
             if (!order) {
-                throw new NotFoundError('Order not found')
+                throw new AppError(ERROR_TYPES.NOT_FOUND)
             }
 
             if (!['paid', 'preparing'].includes(order.status)) {
-                throw new OrderNotCancelableError()
+                throw new AppError(ERROR_TYPES.ORDER_NOT_CANCELABLE)
             }
 
             return await orderRepository.updateStatus(orderId, 'cancelled')
@@ -78,7 +77,6 @@ export function createOrderService({
                 const orderRepository = createOrderRepository(db)
                 const userId = event.data.object.client_reference_id
                 const orderId = event.data.object.metadata.order_id
-                console.log('Order Id')
                 const res = await orderRepository.updateOrderStatus(
                     userId,
                     orderId,

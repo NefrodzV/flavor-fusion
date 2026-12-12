@@ -1,10 +1,10 @@
-import { NotFoundError } from '../errors/not-found-error.js'
+import { AppError, ERROR_TYPES } from '../errors/app-error.js'
 
 export function createCartService(cartRepository) {
     return {
         getCart: async (userId) => {
             const cart = await cartRepository.getCartByUserId(userId)
-            if (!cart) throw new NotFoundError()
+            if (!cart) throw new AppError(ERROR_TYPES.NOT_FOUND)
             return cart
         },
 
@@ -20,7 +20,7 @@ export function createCartService(cartRepository) {
                 quantity
             )
             if (!updated) {
-                throw new NotFoundError()
+                throw new AppError(ERROR_TYPES.NOT_FOUND)
             }
             return await cartRepository.getCartByUserId(userId)
         },
@@ -31,7 +31,7 @@ export function createCartService(cartRepository) {
                 menuItemId
             )
             if (!removed) {
-                throw new NotFoundError()
+                throw new AppError(ERROR_TYPES.NOT_FOUND)
             }
             return await cartRepository.getCartByUserId(userId)
         },

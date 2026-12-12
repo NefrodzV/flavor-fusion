@@ -40,7 +40,6 @@ test.before(async () => {
     userRepository = createUserRepository(client)
     cartRepository = createCartRepository(client)
     cartService = createCartService(cartRepository)
-    console.log(cartService)
     cartController = createCartController(cartService)
     cartRouter = createCartRouter({
         cartController,
@@ -68,7 +67,6 @@ test.before(async () => {
     })
 
     authCookie = res.get('Set-Cookie')
-    console.log(authCookie)
 })
 
 test.after(async () => {

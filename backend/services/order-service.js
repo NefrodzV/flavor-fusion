@@ -1,5 +1,5 @@
 import { AppError, ERROR_TYPES } from '../errors/app-error.js'
-import { OrderNotCancelableError } from '../errors/order-not-cancelable-error.js'
+
 export function createOrderService({
     db,
     withTransaction,
@@ -15,7 +15,7 @@ export function createOrderService({
         const cart = await cartRepository.getCartByUserId(userId)
         const cartItems = cart.items
         if (!cartItems || cartItems.length === 0) {
-            throw new AppError('Cart is empty', 400)
+            throw new AppError(ERROR_TYPES.EMPTY_CART)
         }
         const order = await orderRepository.createOrder(userId)
 

@@ -104,7 +104,6 @@ test.before(async () => {
         password: '12345678',
         confirmPassword: '12345678',
     })
-    console.log(res.body)
     authUser = res.body.user
 
     authCookie = res.get('Set-Cookie')
@@ -129,7 +128,6 @@ test.only('POST /api/orders returns url for stripe', async () => {
         .post('/api/orders')
         .set('Cookie', authCookie)
         .expect(201)
-    console.log(orderRes.body)
     assert.ok(orderRes.body.url)
     assert.ok(typeof orderRes.body.url === 'string')
 })

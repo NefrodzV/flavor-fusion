@@ -1,6 +1,5 @@
 import { env } from '../config/env.js'
 import { AppError, ERROR_TYPES } from '../errors/app-error.js'
-import { NotAuthenticatedError } from '../errors/not-authenticated-error.js'
 import * as tokenService from '../services/token-service.js'
 
 export async function validateAuthToken(req, _res, next) {

@@ -1,5 +1,5 @@
-import { AppError, ERROR_TYPES } from '../errors/app-error'
-import { validateRequiredString } from './validation-helpers'
+import { AppError, ERROR_TYPES } from '../errors/app-error.js'
+import { validateRequiredString } from './validation-helpers.js'
 
 export function validateMenuItemSlug(req, _res, next) {
     const slug = req.params?.slug

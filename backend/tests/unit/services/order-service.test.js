@@ -10,9 +10,9 @@ const stripeProviderMock = {
 }
 
 const createCartRepoMock = () => ({
-    getCartItemsByUserId: async (userId) => [
-        { id: 1, menuItemId: 2, quantity: 5, priceCents: 1000 },
-    ],
+    getCartByUserId: async (userId) => ({
+        items: [{ id: 1, menuItemId: 2, quantity: 5, priceCents: 1000 }],
+    }),
 })
 const createOrderRepoMock = () => ({
     createOrder: async (_userId) => ({ id: 1 }),

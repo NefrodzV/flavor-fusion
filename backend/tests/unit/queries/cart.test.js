@@ -79,7 +79,6 @@ test(`Delete a cart item`, async () => {
     const menuItem = menuItems[0]
     await cartRepository.upsertCartItem(user.id, menuItem.id, 5)
     const deleteRes = await cartRepository.deleteCartItem(user.id, menuItem.id)
-    console.log(deleteRes)
     const cart = await cartRepository.getCartByUserId(user.id)
     assert.ok(cart)
     assert.equal(cart.items.length, 0)

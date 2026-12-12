@@ -176,7 +176,7 @@ test('/api/auth/login throws errors and 400', async () => {
     })
 })
 
-test.only('/api/auth/login throws InvalidCredentials error', async () => {
+test('/api/auth/login throws InvalidCredentials error', async () => {
     const { app, calls } = createFakeApp({
         login: async () => {
             throw new AppError(ERROR_TYPES.INVALID_CREDENTIALS)

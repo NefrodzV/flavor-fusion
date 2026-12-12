@@ -4,8 +4,6 @@ const stripe = new Stripe(env.stripeSecret)
 export function createWebhookController(orderService) {
     return {
         handleStripeEvent: async (req, res) => {
-            console.log('test is running')
-            console.log(req.body)
             const payload = req.body
             const sig = req.headers['stripe-signature']
 

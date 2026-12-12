@@ -6,6 +6,7 @@ import { createOrderController } from '../../../controllers/order-controller.js'
 import { createOrderRouter } from '../../../routers/order-router.js'
 import { OrderNotCancelableError } from '../../../errors/order-not-cancelable-error.js'
 import { NotFoundError } from '../../../errors/not-found-error.js'
+import { AppError, ERROR_TYPES } from '../../../errors/app-error.js'
 
 // TODO MAKE TESTS
 function mockApp(fakeOrderService) {
@@ -51,7 +52,7 @@ test('POST /api/orders return order and 201', async () => {
         .expect(201)
         .expect('Content-Type', /json/)
     assert.deepStrictEqual(calls.create, { userId: 5 })
-    assert.ok(res.body.order)
+    assert.ok(res.body.url)
 })
 
 test('PATCH /api/orders return order and 200', async () => {
@@ -64,19 +65,17 @@ test('PATCH /api/orders return order and 200', async () => {
     assert.ok(res.body.order)
 })
 
-test('PATCH /api/orders returns error and 409', async () => {
+test('PATCH /api/orders returns error and 400', async () => {
     const { app } = mockApp({
         cancelOrder: async (userId, orderId) => {
-            throw new OrderNotCancelableError()
-            calls.cancel = { orderId, userId }
-            return {}
+            throw new AppError(ERROR_TYPES.ORDER_NOT_CANCELABLE)
         },
     })
     const res = await request(app)
         .patch('/api/orders/1')
-        .expect(409)
+        .expect(400)
         .expect('Content-Type', /json/)
-    assert.ok(res.body.error)
+    assert.ok(res.body.message)
 })
 
 test('PATCH /api/orders returns error and 409 when not a number param', async () => {
@@ -85,20 +84,18 @@ test('PATCH /api/orders returns error and 409 when not a number param', async ()
         .patch('/api/orders/t')
         .expect(400)
         .expect('Content-Type', /json/)
-    assert.ok(res.body.error)
+    assert.ok(res.body.issues)
 })
 
 test('PATCH /api/orders returns Order not found and 404', async () => {
     const { app } = mockApp({
         cancelOrder: async (userId, orderId) => {
-            throw new NotFoundError('Order not found')
-            calls.cancel = { orderId, userId }
-            return {}
+            throw new AppError(ERROR_TYPES.NOT_FOUND)
         },
     })
     const res = await request(app)
         .patch('/api/orders/1')
         .expect(404)
         .expect('Content-Type', /json/)
-    assert.ok(res.body.error)
+    assert.ok(res.body.issues)
 })

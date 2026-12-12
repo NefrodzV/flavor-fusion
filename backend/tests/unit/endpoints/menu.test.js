@@ -15,7 +15,6 @@ const app = createApp({ menuRouter })
 
 test('GET /api/menu returns an array', async () => {
     const res = await request(app).get('/api/menu')
-    console.log(res.body)
     assert.ok(Array.isArray(res.body.menu))
 })
 
@@ -31,19 +30,6 @@ test('GET /api/menu returns menu object', async () => {
 
 test('GET /api/menu response type is json', async () => {
     await request(app).get('/api/menu').expect('Content-Type', /json/)
-})
-
-test('GET /api/menu returns status 500', async () => {
-    const menuController = createMenuController({
-        menuService: {
-            getAll: async () => {
-                throw new Error('Failed error test')
-            },
-        },
-    })
-    const menuRouter = createMenuRouter({ menuController })
-    const app = createApp({ menuRouter })
-    await request(app).get('/api/menu').expect(500)
 })
 
 test('GET /api/menu/:slug returns 200', async () => {

@@ -19,12 +19,13 @@ export const ERROR_TYPES = {
     NOT_FOUND: 'NOT_FOUND',
     EMPTY_CART: 'EMPTY_CART',
     ORDER_NOT_CANCELABLE: 'ORDER_NOT_CANCELABLE',
+    NOT_AUTHENTICATED: 'NOT_AUTHENTICATED',
 }
 
 export const ERROR_DETAILS = {
     [ERROR_TYPES.INVALID_DATA]: {
         statusCode: 400,
-        message: 'There is invalid data in fields.',
+        message: 'There is invalid data.',
     },
     [ERROR_TYPES.DUPLICATE_EMAIL]: {
         statusCode: 409,
@@ -45,6 +46,10 @@ export const ERROR_DETAILS = {
     [ERROR_TYPES.ORDER_NOT_CANCELABLE]: {
         statusCode: 400,
         message: 'Order cannot be canceled.',
+    },
+    [ERROR_TYPES.NOT_AUTHENTICATED]: {
+        statusCode: 401,
+        message: 'Not authenticated.',
     },
 }
 

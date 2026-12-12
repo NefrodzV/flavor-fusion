@@ -10,7 +10,7 @@ export function validateAddCartItem(req, res, next) {
     validateRequiredNumber(issues, rawQuantity, 'quantity', 'Quantity')
 
     if (issues.length) {
-        next(new AppError(ERROR_TYPES.INVALID_DATA, issues))
+        return next(new AppError(ERROR_TYPES.INVALID_DATA, issues))
     }
 
     req.body.menuItemId = Number(rawMenuItemId)
@@ -26,7 +26,7 @@ export function validateUpdateItemQuantity(req, _res, next) {
     validateRequiredNumber(issues, rawMenuItemId, 'menuItemId', 'Menu item id')
     validateRequiredNumber(issues, rawQuantity, 'quantity', 'Quantity')
     if (issues.length) {
-        next(new AppError(ERROR_TYPES.INVALID_DATA, issues))
+        return next(new AppError(ERROR_TYPES.INVALID_DATA, issues))
     }
     req.params.menuItemId = Number(rawMenuItemId)
     req.body.quantity = Number(rawQuantity)
@@ -39,7 +39,7 @@ export function validateDeleteCartItem(req, _res, next) {
 
     validateRequiredNumber(issues, rawMenuItemId, 'menuItemId', 'Menu item id')
     if (issues.length) {
-        next(new AppError(ERROR_TYPES.INVALID_DATA, issues))
+        return next(new AppError(ERROR_TYPES.INVALID_DATA, issues))
     }
     req.params.menuItemId = Number(rawMenuItemId)
     next()

@@ -1,10 +1,15 @@
-import { DataIsInvalidError } from '../errors/data-is-invalid-error.js'
+import { AppError, ERROR_TYPES } from '../errors/app-error'
+import { validateRequiredString } from './validation-helpers'
 
 export function validateMenuItemSlug(req, _res, next) {
-    const slug = req.params.slug
+    const slug = req.params?.slug
 
-    if (typeof slug !== 'string' || !slug.trim()) {
-        throw new DataIsInvalidError('Invalid or missing slug parameter')
+    const issues = []
+
+    validateRequiredString(issues, slug, 'slug', 'Slug id')
+
+    if (issues.length) {
+        return next(new AppError(ERROR_TYPES.INVALID_DATA))
     }
 
     next()

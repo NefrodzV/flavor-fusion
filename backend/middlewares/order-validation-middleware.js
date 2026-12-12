@@ -1,32 +1,15 @@
+import { AppError, ERROR_DETAILS, ERROR_TYPES } from '../errors/app-error.js'
 import { DataIsInvalidError } from '../errors/data-is-invalid-error.js'
 import { isPositiveInt } from '../utils/number.js'
+import { validateRequiredNumber } from './validation-helpers.js'
 
 export function validateCancelOrder(req, _res, next) {
     const rawOrderId = req.params?.orderId
-    if (rawOrderId == null) {
-        return next(
-            new DataIsInvalidError(undefined, {
-                orderId: 'Param order id is required.',
-            })
-        )
+    const issues = []
+    validateRequiredNumber(issues, rawOrderId, 'orderId', 'Order id')
+    if (issues.length) {
+        return next(new AppError(ERROR_TYPES.INVALID_DATA))
     }
-
-    const orderId = Number(rawOrderId)
-    if (Number.isNaN(orderId)) {
-        return next(
-            new DataIsInvalidError(undefined, {
-                orderId: 'Param order id is not a number.',
-            })
-        )
-    }
-
-    if (!isPositiveInt(orderId)) {
-        return next(
-            new DataIsInvalidError(undefined, {
-                orderId: 'Param order id must be a positive number.',
-            })
-        )
-    }
-    req.params.orderId = orderId
+    req.params.orderId = Number(rawOrderId)
     next()
 }

@@ -43,7 +43,7 @@ export function validateRequiredNumber(issues, value, fieldName, label) {
             )
         )
         return false
-    } else if (Number.isNaN(new Number(value))) {
+    } else if (Number.isNaN(Number(value))) {
         issues.push(
             createIssue(
                 ISSUE_TYPES.INVALID_VALUE,

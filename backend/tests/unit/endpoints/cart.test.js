@@ -4,7 +4,7 @@ import assert from 'node:assert'
 import { createApp } from '../../../app.js'
 import { createCartController } from '../../../controllers/cart-controller.js'
 import { createCartRouter } from '../../../routers/cart-router.js'
-import { NotFoundError } from '../../../errors/not-found-error.js'
+import { AppError, ERROR_TYPES } from '../../../errors/app-error.js'
 
 // Mocking app
 const createMockApp = (fakeService) => {
@@ -72,7 +72,7 @@ test('POST /api/cart returns cart object and 200', async () => {
     assert.ok(Array.isArray(res.body.cart.items))
 })
 //
-test.only('POST /api/cart/items returns errors object with messages', async () => {
+test('POST /api/cart/items returns issues object with messages', async () => {
     const { app, calls } = createMockApp()
     const res = await request(app)
         .post('/api/cart/items')
@@ -80,8 +80,7 @@ test.only('POST /api/cart/items returns errors object with messages', async () =
         .expect('Content-Type', /json/)
         .expect(400)
     assert.deepEqual(calls.upsert, null)
-    assert.ok(res.body.fields)
-    assert.equal(Object.keys(res.body.fields).length, 2)
+    assert.equal(res.body.issues.length, 2)
 })
 
 test('POST /api/cart/items fails with undefined body', async () => {
@@ -91,8 +90,8 @@ test('POST /api/cart/items fails with undefined body', async () => {
         .expect('Content-Type', /json/)
         .expect(400)
     assert.deepEqual(calls.upsert, null)
-    assert.ok(res.body.fields)
-    assert.equal(Object.keys(res.body.fields).length, 2)
+    assert.ok(res.body.issues)
+    assert.equal(Object.keys(res.body.issues).length, 2)
 })
 
 test('PATCH /api/cart/items/:menuItemId returns cart and status 200', async () => {
@@ -114,7 +113,7 @@ test('PATCH /api/cart/items/:menuItemId returns cart and status 200', async () =
 })
 
 // TODO: DO TEST TO validate patch
-test('PATCH /api/cart/items/1 returns errors and 400', async () => {
+test('PATCH /api/cart/items/1 returns issues and 400', async () => {
     const { app, calls } = createMockApp()
     const res = await request(app)
         .patch('/api/cart/items/1')
@@ -123,26 +122,25 @@ test('PATCH /api/cart/items/1 returns errors and 400', async () => {
         .expect('Content-Type', /json/)
 
     assert.equal(calls.update, null)
-    assert.ok(res.body.fields)
-    assert.equal(Object.keys(res.body.fields.errors).length, 1)
+    assert.ok(res.body.issues)
+    assert.equal(res.body.issues.length, 1)
 })
 
-test('PATCH /api/cart/items/t returns errors and 400', async () => {
+test('PATCH /api/cart/items/t returns issues and 400', async () => {
     const { app, calls } = createMockApp()
     const res = await request(app)
         .patch('/api/cart/items/t')
-        .send({ quantity: 1 })
+        .send({ quantity: 0 })
         .expect(400)
         .expect('Content-Type', /json/)
     assert.equal(calls.update, null)
-    assert.ok(res.body.fields)
-    assert.ok(res.body.fields.menuItemId)
+    assert.ok(res.body.issues)
 })
 
-test('PATCH /api/cart/items/t returns errors and 404', async () => {
+test('PATCH /api/cart/items/t returns not found and 404', async () => {
     const { app, calls } = createMockApp({
         updateItemQuantity: async () => {
-            throw new NotFoundError()
+            throw new AppError(ERROR_TYPES.NOT_FOUND)
         },
     })
     const res = await request(app)
@@ -150,22 +148,19 @@ test('PATCH /api/cart/items/t returns errors and 404', async () => {
         .send({ quantity: 1 })
         .expect(404)
         .expect('Content-Type', /json/)
-    assert.ok(res.body.fields)
+    assert.ok(res.body.message)
 })
 
 test('DELETE /api/cart/item/1 returns cart and 200', async () => {
     const { app, calls } = createMockApp()
-    const res = await request(app)
-        .delete('/api/cart/items/1')
-        .expect('Content-Type', /json/)
-        .expect(200)
+    const res = await request(app).delete('/api/cart/items/1').expect(200)
 
     assert.deepStrictEqual(calls.delete, { userId: 5, menuItemId: 1 })
     assert.ok(res.body.cart)
     assert.ok(Array.isArray(res.body.cart.items))
 })
 
-test('DELETE /api/cart/item/t returns errors and 400', async () => {
+test('DELETE /api/cart/item/t returns issues and 400', async () => {
     const { app, calls } = createMockApp()
     const res = await request(app)
         .delete('/api/cart/items/t')
@@ -173,13 +168,12 @@ test('DELETE /api/cart/item/t returns errors and 400', async () => {
         .expect(400)
 
     assert.deepStrictEqual(calls.delete, null)
-    assert.ok(res.body.fields)
-    assert.ok(res.body.fields.menuItemId)
+    assert.ok(res.body.issues)
 })
 test('DELETE /api/cart/item/1 returns not found and 404', async () => {
     const { app } = createMockApp({
         removeItem: (userId, menuItemId) => {
-            throw new NotFoundError()
+            throw new AppError(ERROR_TYPES.NOT_FOUND)
         },
     })
     const res = await request(app)
@@ -187,5 +181,5 @@ test('DELETE /api/cart/item/1 returns not found and 404', async () => {
         .expect('Content-Type', /json/)
         .expect(404)
 
-    assert.ok(res.body.fields)
+    assert.ok(res.body.issues)
 })

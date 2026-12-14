@@ -1,5 +1,6 @@
 import { ERROR_TYPES, ISSUE_TYPES, createIssue } from '../errors/app-error.js'
 import { env } from '../config/env.js'
+import { AppError } from '../errors/app-error.js'
 export function createAuthService({
     userRepository,
     tokenService,

@@ -42,7 +42,8 @@ export class AuthApiService {
         email,
         password,
         confirmPassword
-      })
+      }),
+      credentials: "include"
     });
     const data = await res.json();
     if (!res.ok) throw data;

@@ -4,6 +4,7 @@ import path from 'path'
 import cookieParser from 'cookie-parser'
 import { logError } from './utils/index.js'
 import { fileURLToPath } from 'url'
+import { AppError } from './errors/app-error.js'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
@@ -38,10 +39,14 @@ export function createApp({
 
     app.use((err, req, res, next) => {
         logError(err)
-        return res.status(err.statusCode).json({
-            message: err.message || 'Internal Server Error',
-            issues: err.issues || [],
-        })
+        if (err instanceof AppError) {
+            return res.status(err.statusCode).json({
+                message: err.message,
+                issues: err.issues,
+            })
+        }
+        console.error('Unknown error happened:', err)
+        return res.sendStatus(500)
     })
     return app
 }
